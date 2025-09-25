@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: netbox_firmware
-Version: 2.7.0
+Version: 4.2.1
 Summary: Firmware management in NetBox
 Author-email: Cedric Vaneessen <cedric.vaneessen@zabun.be>
 Keywords: netbox,netbox-plugin,Firmware
@@ -24,6 +24,7 @@ Dit is een simpele plugin die een basis legt voor eigen uitbreidingen
 | Netbox Version | Plugin Version |
 |----------------|----------------|
 |      4.2.4     |      2.7.0     |
+|      4.3.x     |      4.x.x     |
 
 ## Installing
 
@@ -35,6 +36,11 @@ $ source /opt/netbox/venv/bin/activate
 (venv) $ cd /opt/netbox/netbox/netbox/plugins
 (venv) $ gh repo clone discedric/netbox_firmware
 (venv) $ pip install ./netbox_firmware
+```
+Je kan deze nu ook installeren via pip
+```bash
+$ source /opt/netbox/venv/bin/activate
+(venv) $ pip install netbox-firmware
 ```
 
 ```python
