@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 name = "netbox_firmware"
 version = "4.3.1"
 authors = [
-  { name="Cedric Vaneessen", email="cedric.vaneessen@zabun.be" },
+  { name="Bart Van der Biest", email="bart@zimmo.be" },
 ]
 description = "Firmware management in NetBox"
 readme = "README.md"
