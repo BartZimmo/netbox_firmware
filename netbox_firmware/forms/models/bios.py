@@ -95,9 +95,25 @@ class BiosForm(NetBoxModelForm):
                 # Disable manufacturer field once firmware is linked
                 self.fields['manufacturer'].disabled = True
 
+            # Disable device_type if module_type is selected
+            if has_module_type:
+                self.fields['device_type'].disabled = True
 
+            # Disable module_type if device_type is selected
+            if has_device_type:
+                self.fields['module_type'].disabled = True
+
+
+    ### This ensures that only one of Device Type or Module Type can be selected during BIOS creation.
     def clean(self):
-        return super().clean()
+        super().clean()
+        device_types = self.cleaned_data.get('device_type')
+        module_types = self.cleaned_data.get('module_type')
+
+        if device_types and module_types:
+            raise forms.ValidationError("You may only select one of 'Device Type' or 'Module Type', not both.")
+
+        return self.cleaned_data
     
 
 class BiosAssignmentForm(NetBoxModelForm):

@@ -18,32 +18,19 @@ class BiosImportForm(NetBoxModelImportForm):
     name = forms.CharField(
         label=_('Name'),
         required=True,
-        help_text=_('Name of the firmware')
+        help_text=_('Name of the BIOS')
     )
     manufacturer = CSVModelChoiceField(
         label=_('Manufacturer'),
         queryset=Manufacturer.objects.all(),
         to_field_name='name',
         required=True,
-        help_text=_('Firmware type manufacturer')
+        help_text=_('BIOS type manufacturer')
     )
     file_name = forms.CharField(
         label=_('File name'),
         required=False,
-        help_text=_('File name of the firmware')
-    )
-    hardware_kind = CSVChoiceField(
-        label=_('Hardware kind'),
-        choices=HardwareKindChoices,
-        required=True,
-        help_text=_('Type of hardware')
-    )
-    hardware_type_name = CSVModelMultipleChoiceField(
-        label=_('Hardware Type name'),
-        queryset=DeviceType.objects.all(),
-        to_field_name='model',
-        required=False,
-        help_text=_('Name of the hardware Type')
+        help_text=_('File name of the BIOS')
     )
     device_type = CSVModelMultipleChoiceField(
         label=_('Device Type name'),
@@ -61,78 +48,96 @@ class BiosImportForm(NetBoxModelImportForm):
     )
     status = CSVChoiceField(
         label=_('Status'),
-        choices=FirmwareStatusChoices,
+        choices=BiosStatusChoices,
         required=False,
         help_text=_('Operational status')
     )
     description = forms.CharField(
         label=_('Description'),
         required=False,
-        help_text=_('Description of the firmware')
+        help_text=_('Description of the BIOS')
     )
     comments = forms.CharField(
         label=_('Comments'),
         required=False,
-        help_text=_('Additional comments about the firmware')
+        help_text=_('Additional comments about the BIOS')
     )
 
     class Meta:
-        model = Firmware
+        model = Bios
         fields = [
             'name', 
+            'manufacturer',
             'file_name', 
             'status', 
             'description', 
-            'comments', 
-            'manufacturer', 
-            'hardware_kind', 
-            'hardware_type_name',
             'device_type',
             'module_type',
+            'comments',
             ]
 
+
+    ### Check if only 1 type field is used.
     def clean(self):
         super().clean()
-        # Perform additional validation on the form
-        pass
+        device_type = self.cleaned_data.get('device_type')
+        module_type = self.cleaned_data.get('module_type')
+
+        # Ensure only one of device_type or module_type is set, not both
+        if device_type and module_type:
+            raise forms.ValidationError(
+                "You cannot specify both Device Type and Module Type for a single BIOS entry."
+            )
     
-    def _clean_fields(self):
-        return super()._clean_fields()
+    ### This will validate that all listed DeviceType belong to the selected Manufacturer.
+    def clean_device_type(self):
+        device_type_list = self.cleaned_data.get('device_type')
+        manufacturer = self.cleaned_data.get('manufacturer')
 
-    # def _get_validation_exclusions(self):
-    #     exclude = super()._get_validation_exclusions()
-    #     exclude.remove('device_type')
-    #     exclude.remove('module_type')
-    #     return exclude
+        # 1st condition : If list is empty = No validation needed
+        if not device_type_list:
+            return device_type_list
 
-    # def clean_hardware_type_name(self):
-    #     hardware_kind = self.cleaned_data.get('hardware_kind')
-    #     manufacturer = self.cleaned_data.get('manufacturer')
-    #     model = self.cleaned_data.get('hardware_type_name')
-    #     if not hardware_kind or not manufacturer:
-    #         # clean on manufacturer or hardware_kind already raises
-    #         return None
-    #     if hardware_kind == 'device':
-    #         hardware_class = DeviceType
-    #     elif hardware_kind == 'module':
-    #         hardware_class = ModuleType
-    #     try:
-    #         hardware_type = hardware_class.objects.get(
-    #             manufacturer=manufacturer, model=model
-    #         )
-    #     except ObjectDoesNotExist:
-    #         raise forms.ValidationError(
-    #             f'Hardware type not found: "{hardware_kind}", "{manufacturer}", "{model}"'
-    #         )
-    #     setattr(self.instance, f'{hardware_kind}_type', hardware_type)
-    #     return hardware_type
+        # 2th condition : Check if all device_types belong to the selected manufacturer.
+        if device_type_list and manufacturer:
+            mismatched = [
+                dt for dt in device_type_list if dt.manufacturer != manufacturer
+            ]
+            if mismatched:
+                mismatched_names = ", ".join(str(dt) for dt in mismatched)
+                raise forms.ValidationError(
+                    f"The following DeviceTypes do not belong to the selected manufacturer '{manufacturer}': {mismatched_names}"
+                )
 
-    def _get_clean_value(self, field_name):
-        try:
-            return self.base_fields[field_name].clean(self.data.get(field_name))
-        except forms.ValidationError as e:
-            self.add_error(field_name, e)
-            raise
+        return device_type_list
+
+   
+
+    ### This will validate that all listed ModuleType belong to the selected Manufacturer.
+    def clean_module_type(self):
+        module_type_list = self.cleaned_data.get('module_type')
+        manufacturer = self.cleaned_data.get('manufacturer')
+
+        # 1st condition : If list is empty = No validation needed
+        if not module_type_list:
+            return module_type_list 
+
+        # 2th condition : Check if all module_types belong to the selected manufacturer.
+        if module_type_list and manufacturer:
+            mismatched = [
+                mt for mt in module_type_list if mt.manufacturer != manufacturer
+            ]
+            if mismatched:
+                mismatched_names = ", ".join([str(mt) for mt in mismatched])
+                raise forms.ValidationError(
+                    f"The following ModuleTypes do not belong to the selected manufacturer '{manufacturer}': {mismatched_names}"
+                )
+
+        return module_type_list
+
+
+### BIOSAssignment ###
+
 
 class BiosAssignmentImportForm(NetBoxModelImportForm):
     bios = CSVModelChoiceField(
@@ -186,10 +191,10 @@ class BiosAssignmentImportForm(NetBoxModelImportForm):
             'manufacturer', 
             'hardware_kind', 
             'hardware_name', 
-            'comments', 
             'patch_date', 
             'ticket_number', 
-            'description'
+            'description',
+            'comments',
             ]
 
     def clean(self):
