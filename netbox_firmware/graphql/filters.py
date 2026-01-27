@@ -1,6 +1,6 @@
 import strawberry_django
 
-from netbox.graphql.filter_mixins import BaseFilterMixin
+from netbox.graphql.filters import BaseModelFilter
 
 from netbox_firmware import filtersets, models
 
@@ -10,17 +10,17 @@ __all__ = (
 )
 
 @strawberry_django.filter(models.Firmware, lookups=True)
-class FirmwareFilter(BaseFilterMixin):
+class FirmwareFilter(BaseModelFilter):
     pass
 
 @strawberry_django.filter(models.FirmwareAssignment, lookups=True)
-class FirmwareAssignmentFilter(BaseFilterMixin):
+class FirmwareAssignmentFilter(BaseModelFilter):
     pass
 
 @strawberry_django.filter(models.Bios, lookups=True)
-class BiosFilter(BaseFilterMixin):
+class BiosFilter(BaseModelFilter):
     pass
 
 @strawberry_django.filter(models.BiosAssignment, lookups=True)
-class BiosAssignmentFilter(BaseFilterMixin):
+class BiosAssignmentFilter(BaseModelFilter):
     pass

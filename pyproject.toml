@@ -6,19 +6,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox_firmware"
-version = "4.3.1"
+version = "4.4.0"
 authors = [
   { name="Bart Van der Biest", email="bart@zimmo.be" },
 ]
 description = "Firmware management in NetBox"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.10"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 keywords = ["netbox", "netbox-plugin", "Firmware"]
+
+[project.urls]
+"Homepage" = "https://github.com/BartZimmo/netbox_firmware"
+"Bug Tracker" = "https://github.com/BartZimmo/netbox_firmware/issues"
 
 [tool.setuptools]
 include-package-data = true
