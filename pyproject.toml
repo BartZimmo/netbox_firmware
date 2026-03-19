@@ -1,19 +1,17 @@
 [build-system]
-requires = [
-  "setuptools>=61.0",
-  ]
+requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "netbox_firmware"
-version = "4.4.0"
+name = "netbox-firmware"
+version = "4.4.1"
 authors = [
   { name="Bart Van der Biest", email="bart@zimmo.be" },
 ]
 description = "Firmware management in NetBox"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
