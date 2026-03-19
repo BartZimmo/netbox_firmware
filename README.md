@@ -13,6 +13,7 @@ Dit is een simpele plugin die een basis legt voor eigen uitbreidingen
 |----------------|----------------|
 |      4.2.4     |      2.7.0     |
 |      4.3.x     |      4.x.x     |
+|      4.5.5     |      4.4.1     |
 
 ## Installing
 

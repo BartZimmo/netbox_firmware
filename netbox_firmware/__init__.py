@@ -11,7 +11,7 @@ class NetboxFirmwareConfig(PluginConfig):
     author = 'Bart Van der Biest'
     author_email = 'bart@zimmo.be'
     base_url = 'firmware'
-    min_version = '4.5.0'
+    min_version = '4.5.5'
     default_settings = {
         'top_level_menu': True,
     }

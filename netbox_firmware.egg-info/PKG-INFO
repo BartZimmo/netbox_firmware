@@ -1,13 +1,15 @@
 Metadata-Version: 2.4
-Name: netbox_firmware
-Version: 4.3.1
+Name: netbox-firmware
+Version: 4.4.0
 Summary: Firmware management in NetBox
 Author-email: Bart Van der Biest <bart@zimmo.be>
+License-Expression: MIT
+Project-URL: Homepage, https://github.com/BartZimmo/netbox_firmware
+Project-URL: Bug Tracker, https://github.com/BartZimmo/netbox_firmware/issues
 Keywords: netbox,netbox-plugin,Firmware
 Classifier: Programming Language :: Python :: 3
-Classifier: License :: OSI Approved :: MIT License
 Classifier: Operating System :: OS Independent
-Requires-Python: >=3.10
+Requires-Python: >=3.12
 Description-Content-Type: text/markdown
 
 # Netbox firmware Plugin
