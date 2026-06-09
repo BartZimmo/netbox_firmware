@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: netbox-firmware
-Version: 4.4.0
+Version: 4.4.1
 Summary: Firmware management in NetBox
 Author-email: Bart Van der Biest <bart@zimmo.be>
 License-Expression: MIT
@@ -9,7 +9,7 @@ Project-URL: Bug Tracker, https://github.com/BartZimmo/netbox_firmware/issues
 Keywords: netbox,netbox-plugin,Firmware
 Classifier: Programming Language :: Python :: 3
 Classifier: Operating System :: OS Independent
-Requires-Python: >=3.12
+Requires-Python: >=3.10
 Description-Content-Type: text/markdown
 
 # Netbox firmware Plugin
@@ -27,6 +27,7 @@ Dit is een simpele plugin die een basis legt voor eigen uitbreidingen
 |----------------|----------------|
 |      4.2.4     |      2.7.0     |
 |      4.3.x     |      4.x.x     |
+|      4.5.5     |      4.4.1     |
 
 ## Installing
 

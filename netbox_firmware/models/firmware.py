@@ -224,7 +224,7 @@ class FirmwareAssignment(NetBoxModel):
         verbose_name_plural = 'Firmware Assignments'
         constraints = [
             models.CheckConstraint(
-                check=models.Q(device__isnull=False) | models.Q(module__isnull=False),
+                condition=models.Q(device__isnull=False) | models.Q(module__isnull=False),
                 name='firmassign_either_device_or_module_required'
             ),
             models.UniqueConstraint(fields=['device'], name='unique_firmware_per_device'),
