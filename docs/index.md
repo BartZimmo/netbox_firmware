@@ -67,7 +67,7 @@ Link between a firmware and a device/module:
 | `device` / `module` | Where it is applied            |
 | `patch_date`        | When it was installed          |
 | `ticket_number`     | Internal ticket code (optional)|
-| `comment`           | Free comments                  |
+| `comments`          | Free comments                  |
 
 It is automatically validated that either a device or a module is filled in (but never both).
 

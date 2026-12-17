@@ -1,46 +1,53 @@
 {% load helpers %}
+{% load i18n %}
 {# renders panel on object (device, module) with firmware info assigned to it #}
 
 <div class="card">
   <h5 class="card-header">
-    Firmware 
-    {% if perms.netbox_firmware.change_firmware %}
+    Firmware
+    {% if perms.netbox_firmware.add_firmwareassignment %}
       <div class="card-actions">
         {% with object|meta:"model_name" as object_type %}
-          <a href="{% url 'plugins:netbox_firmware:firmwareassignment_add' %}?{{object_type}}={{object.id}}" class="btn btn-sm btn-ghost-primary">
+          <a href="{% url 'plugins:netbox_firmware:firmwareassignment_add' %}?{{ object_type }}={{ object.id }}&return_url={{ object.get_absolute_url }}" class="btn btn-sm btn-ghost-primary">
+            <i class="mdi mdi-vector-link" aria-hidden="true"></i> Add Assignment
+          </a>
         {% endwith %}
-          <i class="mdi mdi-vector-link" aria-hidden="true"></i> Add Assignment
-        </a>
       </div>
     {% endif %}
   </h5>
-  <!--check if firmware item is filled and then show name version and status that is given-->
+  {# show the assigned firmware(s) with name, status, description and patch date #}
   {% if assignments %}
     <div class="card-body">
-      <table class="table">
+      <table class="table table-hover">
         <thead>
           <tr>
             <th>Name</th>
             <th>Status</th>
             <th>Description</th>
             <th>Patch date</th>
+            <th aria-label="{% trans "Actions" %}"></th>
           </tr>
         </thead>
         <tbody>
           {% for assignment in assignments %}
-          <tr>
-            <td><a href="{% url 'plugins:netbox_firmware:firmware' assignment.firmware.id %}">{{ assignment.firmware.name }}</a></td>
-            <td>{{ assignment.firmware.status }}</td>
-            <td>{{ assignment.description }}</td>
-            <td>{{ assignment.patch_date }}</td>
-            {% if perms.netbox_firmware.change_firmwareassignment %}
-            <td>
-              <a href="{% url 'plugins:netbox_firmware:firmwareassignment_edit' assignment.id %}" class="btn btn-sm btn-ghost-primary">
-                <i class="mdi mdi-pencil" aria-hidden="true"></i> Edit
-              </a>
-            </td>
-          {% endif %}
-          </tr>
+            <tr>
+              <td><a href="{% url 'plugins:netbox_firmware:firmware' assignment.firmware.id %}">{{ assignment.firmware.name }}</a></td>
+              <td>{{ assignment.firmware.status }}</td>
+              <td>{{ assignment.description|placeholder }}</td>
+              <td>{{ assignment.patch_date|placeholder }}</td>
+              <td class="text-end text-nowrap d-print-none">
+                {% if perms.netbox_firmware.change_firmwareassignment %}
+                  <a href="{% url 'plugins:netbox_firmware:firmwareassignment_edit' assignment.id %}?return_url={{ object.get_absolute_url }}" class="btn btn-sm btn-warning" title="{% trans "Edit" %}">
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i>
+                  </a>
+                {% endif %}
+                {% if perms.netbox_firmware.delete_firmwareassignment %}
+                  <a href="{% url 'plugins:netbox_firmware:firmwareassignment_delete' assignment.id %}?return_url={{ object.get_absolute_url }}" class="btn btn-sm btn-danger" title="{% trans "Delete" %}">
+                    <i class="mdi mdi-trash-can-outline" aria-hidden="true"></i>
+                  </a>
+                {% endif %}
+              </td>
+            </tr>
           {% endfor %}
         </tbody>
       </table>

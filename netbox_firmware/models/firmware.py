@@ -5,7 +5,7 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 from ..choices import HardwareKindChoices, FirmwareStatusChoices
-from netbox.models import NetBoxModel, ChangeLoggedModel, NestedGroupModel
+from netbox.models import NetBoxModel, ChangeLoggedModel
 from dcim.models import Manufacturer, DeviceType, ModuleType, Device, Module
 
 
@@ -125,6 +125,14 @@ class Firmware(NetBoxModel):
     def hardware_type(self):
         return self.device_type or self.module_type or None
 
+    ### Supported device/module type models as text, used by the global search index
+    @property
+    def supported_types(self):
+        if not self.pk:
+            return None
+        models_ = [str(t) for t in self.device_type.all()] + [str(t) for t in self.module_type.all()]
+        return ', '.join(models_) or None
+
     ### This property is needed to filter the template and show only the assigned Device Types / Hide Module Types
     @property
     def has_device_type(self):
@@ -188,7 +196,7 @@ class FirmwareAssignment(NetBoxModel):
     description = models.TextField(blank=True, null=True)
     ticket_number = models.CharField(max_length=100, blank=True, null=True)
     patch_date = models.DateField(blank=True, null=True)
-    comment = models.TextField(blank=True, null=True)
+    comments = models.TextField(blank=True, null=True)
     firmware = models.ForeignKey(
         to=Firmware,
         related_name='FirmwareAssignment',
@@ -215,7 +223,7 @@ class FirmwareAssignment(NetBoxModel):
     )
 
     clone_fields = [
-        'firmware', 'patch_date', 'description', 'comment', 'module', 'device'
+        'firmware', 'patch_date', 'description', 'comments', 'module', 'device'
     ]
 
     class Meta:
@@ -296,6 +304,13 @@ class FirmwareAssignment(NetBoxModel):
             return self.module.module_type.manufacturer
         print('No manufacturer found')
         return None
+
+    ### Validate that the assigned firmware matches the manufacturer and the
+    ### device type / module type of the hardware (also enforced for bulk edit/import/API).
+    def clean(self):
+        super().clean()
+        from ..utils import validate_assignment_compatibility
+        validate_assignment_compatibility(self, 'firmware')
 
     def __str__(self):
         if self.hardware:

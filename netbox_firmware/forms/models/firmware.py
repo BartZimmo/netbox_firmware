@@ -146,7 +146,7 @@ class FirmwareAssignmentForm(NetBoxModelForm):
             'module': '$module',
         },
     )
-    comment = CommentField()
+    comments = CommentField()
     
     fieldsets = (
         FieldSet(
@@ -158,7 +158,7 @@ class FirmwareAssignmentForm(NetBoxModelForm):
             name='Hardware'
         ),
         FieldSet(
-            'ticket_number','firmware','patch_date','comment',
+            'ticket_number','firmware','patch_date','comments',
             name='Update'
         ),
     )
@@ -169,7 +169,7 @@ class FirmwareAssignmentForm(NetBoxModelForm):
             'description',
             'ticket_number',
             'patch_date',
-            'comment',
+            'comments',
             'firmware',
             'device',
             'module',

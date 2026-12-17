@@ -34,6 +34,12 @@ firmware_items = (
                 permissions=["netbox_firmware.add_firmwareassignment"],
             ),
             PluginMenuButton(
+                link='plugins:netbox_firmware:firmwareassignment_bulk_assign',
+                title='Bulk Assign',
+                icon_class='mdi mdi-playlist-plus',
+                permissions=["netbox_firmware.add_firmwareassignment"],
+            ),
+            PluginMenuButton(
                 link='plugins:netbox_firmware:firmwareassignment_bulk_import',
                 title='Import',
                 icon_class='mdi mdi-upload',
@@ -75,6 +81,12 @@ bios_items = (
                 link='plugins:netbox_firmware:biosassignment_add',
                 title='Add',
                 icon_class='mdi mdi-plus-thick',
+                permissions=["netbox_firmware.add_biosassignment"],
+            ),
+            PluginMenuButton(
+                link='plugins:netbox_firmware:biosassignment_bulk_assign',
+                title='Bulk Assign',
+                icon_class='mdi mdi-playlist-plus',
                 permissions=["netbox_firmware.add_biosassignment"],
             ),
             PluginMenuButton(

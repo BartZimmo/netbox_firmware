@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.db import IntegrityError
 from django.shortcuts import redirect
 from django.template import Template
+from netbox.object_actions import AddObject, BulkDelete, BulkEdit, BulkExport, BulkImport
 from netbox.views import generic
 from utilities.views import register_model_view
 
@@ -10,6 +11,7 @@ from .. import filtersets
 from .. import tables
 from .. import forms
 from .. import models
+from ..utils import BaseBulkAssignView, BulkAssign
 
 __all__ = (
     'FirmwareAssignmentView',
@@ -26,6 +28,7 @@ class FirmwareAssignmentView(generic.ObjectView):
 
 @register_model_view(models.FirmwareAssignment, 'list', path='', detail=False)
 class FirmwareAssignmentListView(generic.ObjectListView):
+    actions = (AddObject, BulkAssign, BulkImport, BulkExport, BulkEdit, BulkDelete)
     queryset = models.FirmwareAssignment.objects.prefetch_related(
         'device',
         'module',
@@ -60,6 +63,12 @@ class FirmwareBulkImportView(generic.BulkImportView):
     def save_object(self, object_form, request):
         obj = object_form.save()
         return obj
+
+@register_model_view(models.FirmwareAssignment, 'bulk_assign', path='bulk-assign', detail=False)
+class FirmwareBulkAssignView(BaseBulkAssignView):
+    queryset = models.FirmwareAssignment.objects.all()
+    form = forms.FirmwareBulkAssignForm
+    default_return_url = 'plugins:netbox_firmware:firmwareassignment_list'
 
 @register_model_view(models.FirmwareAssignment, 'bulk_edit', detail=False)
 class FirmwareAssignmentBulkEditView(generic.BulkEditView):

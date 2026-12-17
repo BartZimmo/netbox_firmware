@@ -1,0 +1,49 @@
+{% extends 'generic/_base.html' %}
+{% load i18n %}
+{% load form_helpers %}
+
+{% block title %}{% trans "Bulk Assign" %} {{ model|meta:"verbose_name_plural" }}{% endblock title %}
+
+{% block tabs %}
+  <ul class="nav nav-tabs">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" type="button" role="tab" aria-selected="true">{% trans "Bulk Assign" %}</button>
+    </li>
+  </ul>
+{% endblock tabs %}
+
+{% block content %}
+  <div class="tab-pane show active" role="tabpanel">
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger mt-3" role="alert">
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    <p class="text-secondary mt-3 mb-0">
+      {% blocktrans trimmed %}
+        A separate assignment is created for every selected device or module, so each one can be edited individually later.
+      {% endblocktrans %}
+    </p>
+
+    <form action="" method="post" class="object-edit object-edit--with-sticky-actions mt-4" data-disable-on-submit>
+      {% csrf_token %}
+      <input type="hidden" name="return_url" value="{{ return_url }}" />
+      <div id="form_fields" hx-disinherit="hx-select hx-swap">
+        {% include 'htmx/form.html' %}
+      </div>
+      {# Outside #form_fields so the date picker keeps working after an HTMX refresh #}
+      {% render_fieldset form form.update_fieldset %}
+
+      <div class="sticky-actions sticky-actions-footer d-print-none" data-sticky-position="full" data-sticky-when="always">
+        <div class="btn-list">
+          <a href="{{ return_url }}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+          <button type="submit" name="_create" class="btn btn-primary">{% trans "Assign" %}</button>
+        </div>
+      </div>
+    </form>
+  </div>
+{% endblock content %}
+
+{% block modals %}
+  {% include 'inc/htmx_modal.html' with size='lg' %}
+{% endblock %}
