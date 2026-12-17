@@ -55,7 +55,7 @@ The `FirmwareAssignment` model links a `Firmware` to a `Device` or `Module`.
 | `module`        | ForeignKey (optional)  | Alternative for device                |
 | `patch_date`    | DateField              | Date when the firmware was applied    |
 | `ticket_number` | CharField              | Internal reference                    |
-| `comment`       | TextField              | Extra explanation                     |
+| `comments`      | TextField              | Extra explanation                     |
 
 ### ⚖️ Validation
 

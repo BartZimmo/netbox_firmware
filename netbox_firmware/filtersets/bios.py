@@ -130,7 +130,7 @@ class BiosAssignmentFilterSet(NetBoxModelFilterSet):
     patch_date = django_filters.DateFromToRangeFilter(
         label=_('Patch date'),
     )
-    comment = MultiValueCharFilter(
+    comments = MultiValueCharFilter(
         lookup_expr='icontains',
     )
     bios = django_filters.ModelMultipleChoiceFilter(
@@ -215,7 +215,7 @@ class BiosAssignmentFilterSet(NetBoxModelFilterSet):
     class Meta:
         model = BiosAssignment
         fields = {
-            'id', 'description', 'ticket_number', 'patch_date', 'comment',
+            'id', 'description', 'ticket_number', 'patch_date', 'comments',
             'bios', 'device', 'module',
         }
     
@@ -226,7 +226,7 @@ class BiosAssignmentFilterSet(NetBoxModelFilterSet):
         return queryset.filter(
             Q(description__icontains=value) |
             Q(ticket_number__icontains=value) |
-            Q(comment__icontains=value) |
+            Q(comments__icontains=value) |
             Q(bios__name__icontains=value) |
             Q(device__device_type__model__icontains=value) |
             Q(module__module_type__model__icontains=value) |

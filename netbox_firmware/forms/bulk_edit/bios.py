@@ -12,6 +12,8 @@ from utilities.forms.widgets import DatePicker
 from utilities.forms.rendering import FieldSet, TabbedGroups
 from utilities.forms import add_blank_choice
 
+from netbox_firmware.utils import restrict_bulk_edit_image_field, restrict_bulk_edit_type_fields
+
 from netbox_firmware.choices import BiosStatusChoices
 from netbox_firmware.models import (
     Bios,
@@ -40,50 +42,32 @@ class BiosBulkEditForm(NetBoxModelBulkEditForm):
         required=False,
         selector=True,
         label='Supported Device Type',
-        query_params={
-            'manufacturer_id': '$manufacturer',
-        },
     )
     add_device_type = DynamicModelMultipleChoiceField(
         label=_('Add Device Type'),
         queryset=DeviceType.objects.all(),
         required=False,
-        query_params={
-            'manufacturer_id': '$manufacturer',
-        },
     )
     remove_device_type = DynamicModelMultipleChoiceField(
         label=_('Remove Device Type'),
         queryset=DeviceType.objects.all(),
         required=False,
-        query_params={
-            'manufacturer_id': '$manufacturer',
-        }
     )
     module_type = DynamicModelMultipleChoiceField(
         queryset=ModuleType.objects.all(),
         required=False,
         selector=True,
         label='Supported Module Type',
-        query_params={
-            'manufacturer_id': '$manufacturer',
-        },
     )
     add_module_type = DynamicModelMultipleChoiceField(
         label=_('Add Module Type'),
         queryset=ModuleType.objects.all(),
         required=False,
-        query_params={
-            'manufacturer_id': '$manufacturer',
-        },
     )
     remove_module_type = DynamicModelMultipleChoiceField(
         label=_('Remove Module Type'),
         queryset=ModuleType.objects.all(),
         required=False,
-        query_params={
-            'manufacturer_id': '$manufacturer',
-        }
     )
     comments = CommentField()
     
@@ -108,6 +92,12 @@ class BiosBulkEditForm(NetBoxModelBulkEditForm):
         ),
     )
     nullable_fields = ['device_type', 'module_type']
+
+    # The device/module type fields are filtered in __init__ based on the selected items
+    # (manufacturer for set/add, currently linked types for remove)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        restrict_bulk_edit_type_fields(self, Bios)
     
 
 class BiosAssignmentBulkEditForm(NetBoxModelBulkEditForm):
@@ -137,7 +127,7 @@ class BiosAssignmentBulkEditForm(NetBoxModelBulkEditForm):
         required=False,
         label='Bios',
     )
-    comment = CommentField()
+    comments = CommentField()
     patch_date = forms.DateField(
         widget=DatePicker(attrs={'is_clearable': True}),
         required=False,
@@ -161,8 +151,13 @@ class BiosAssignmentBulkEditForm(NetBoxModelBulkEditForm):
             name='Hardware'
         ),
         FieldSet(
-            'ticket_number','bios','patch_date','comment',
+            'ticket_number','bios','patch_date','comments',
             name='Update'
         ),
     )
-    nullable_fields = ['device', 'module', 'ticket_number', 'patch_date', 'comment']
+    nullable_fields = ['device', 'module', 'ticket_number', 'patch_date', 'comments']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only allow BIOS versions that match the manufacturer and device/module type of all selected assignments
+        restrict_bulk_edit_image_field(self, 'bios', Bios, BiosAssignment)

@@ -4,6 +4,7 @@ from django.db import IntegrityError
 from django.shortcuts import redirect
 from django.template import Template
 from utilities.query import count_related
+from netbox.object_actions import AddObject, BulkDelete, BulkEdit, BulkExport, BulkImport
 from netbox.views import generic
 from utilities.views import register_model_view
 
@@ -11,6 +12,7 @@ from netbox_firmware import filtersets
 from netbox_firmware import tables
 from netbox_firmware import forms
 from netbox_firmware import models
+from netbox_firmware.utils import BaseBulkAssignView, BulkAssign
 
 __all__ = (
     'BiosAssignmentView',
@@ -27,6 +29,7 @@ class BiosAssignmentView(generic.ObjectView):
 
 @register_model_view(models.BiosAssignment, 'list', path='', detail=False)
 class BiosAssignmentListView(generic.ObjectListView):
+    actions = (AddObject, BulkAssign, BulkImport, BulkExport, BulkEdit, BulkDelete)
     queryset = models.BiosAssignment.objects.prefetch_related(
         'device',
         'module',
@@ -61,6 +64,12 @@ class BiosBulkImportView(generic.BulkImportView):
     def save_object(self, object_form, request):
         obj = object_form.save()
         return obj
+
+@register_model_view(models.BiosAssignment, 'bulk_assign', path='bulk-assign', detail=False)
+class BiosBulkAssignView(BaseBulkAssignView):
+    queryset = models.BiosAssignment.objects.all()
+    form = forms.BiosBulkAssignForm
+    default_return_url = 'plugins:netbox_firmware:biosassignment_list'
 
 @register_model_view(models.BiosAssignment, 'bulk_edit', detail=False)
 class BiosAssignmentBulkEditView(generic.BulkEditView):

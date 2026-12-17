@@ -155,7 +155,7 @@ class BiosAssignmentForm(NetBoxModelForm):
             'module': '$module',
         },
     )
-    comment = CommentField()
+    comments = CommentField()
     
     fieldsets = (
         FieldSet('description',
@@ -166,7 +166,7 @@ class BiosAssignmentForm(NetBoxModelForm):
             name='Hardware'
         ),
         FieldSet(
-            'ticket_number','bios','patch_date','comment',
+            'ticket_number','bios','patch_date','comments',
             name='Update'
         ),
     )
@@ -177,7 +177,7 @@ class BiosAssignmentForm(NetBoxModelForm):
             'description',
             'ticket_number',
             'patch_date',
-            'comment',
+            'comments',
             'bios',
             'device',
             'module',
